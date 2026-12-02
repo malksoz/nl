@@ -1234,6 +1234,15 @@ mark{ background:color-mix(in srgb, var(--primary) 35%, transparent); color:inhe
    API: chatlyapp.ai  (signup → Bearer token → SSE stream)
    ═══════════════════════════════════════════════════════════════ */
 "use strict";
+(function(){
+  const mem = () => { const m = {}; return { getItem:k => (k in m ? m[k] : null), setItem:(k,v) => { m[k] = String(v); }, removeItem:k => { delete m[k]; }, clear:() => { for (const k in m) delete m[k]; } }; };
+  for (const n of ["localStorage", "sessionStorage"]){
+    let ok = true;
+    try { const s = window[n]; s.setItem("__t", "1"); s.removeItem("__t"); } catch { ok = false; }
+    if (!ok) try { Object.defineProperty(window, n, { value: mem(), configurable: true }); window.__memStorage = true; } catch {}
+  }
+})();
+window.addEventListener("error", e => { try { toast("خطأ بالسكربت: " + (e.message || "").slice(0, 90), "err"); } catch {} });
 const API = "https://chatlyapp.ai/api/v1";
 const MODELS = [
   // modā / chatlyapp.ai — the suite's DELTA list
@@ -1727,7 +1736,7 @@ function renderMsgs(){
   const inner = $("#msgsInner");
   $("#chatTitle").textContent = c ? c.title : "محادثة جديدة";
   document.title = c ? c.title + " — AVETAAR AI" : "AVETAAR AI"; // tab title follows the chat
-  if (!c){
+  if (!c || !c.messages.length){
     inner.innerHTML =
       "<div class='hero rim'>" +
       "<h1>مرحبا 👋</h1><p>أنا مساعد AVETAAR الذكي — 27 نموذج مدمج (مدى + رويند)<br>من تطوير <span class='dev-name'>علوش العزيزي</span><br>اكتب سؤالك أو جرّب أحد هذه:</p>" +
@@ -1875,18 +1884,4 @@ const MORE_ACTS = [
   ["code", "⧉ انسخ كل الكود", m => { const codes = (m.text.match(/```[\w]*\n?[\s\S]*?```/g) || []).join("\n\n"); navigator.clipboard?.writeText(codes || m.text).then(() => toast("نُسخ كل الكود (" + (codes || m.text).length + " حرف)", "ok")); }],
   ["md", "⬇ صدّر .md", m => downloadOne(m)],
   ["edit", "✎ عدّل الإجابة", m => editAiMsg(m)],
-  ["del", "🗑 احذف الرسالة", m => { if (confirm("حذف هذه الرسالة؟")){ const cc = active(); cc.messages = cc.messages.filter(x => x.id !== m.id); save(); renderList(); renderMsgs(); } }],
-];
-function openMoreMenu(m, anchor, c){
-  const old = document.querySelector(".more-menu");
-  old?.remove();
-  const menu = document.createElement("div");
-  menu.className = "more-menu";
-  for (const [id, label, fn] of MORE_ACTS){
-    const b = document.createElement("button");
-    b.textContent = label;
-    if (id === "pin") b.textContent = m.pinned ? "📌 فك التثبيت" : "📌 تثبيت بالأعلى";
-    b.onclick = () => { menu.remove(); fn(m); };
-    menu.appendChild(b);
-  }
-  document.body.appendChild(m
+  [
