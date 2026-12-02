@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AVETAAR AI — شات ذكي متكامل</title>
+<title>AVETAAR AI — علوش العزيزي</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F1510'/%3E%3Ctext x='32' y='42' font-size='34' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%237ADB8F'%3EA%3C/text%3E%3C/svg%3E">
 <!--
   ═══════════════════════════════════════════════════════════════
@@ -1049,6 +1049,24 @@ mark{ background:color-mix(in srgb, var(--primary) 35%, transparent); color:inhe
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
 }
+/* ── اسم المطوّر ── */
+.dev-name{ color:var(--primary); font-weight:var(--font-weight-extra-bold); font-size:15px; letter-spacing:.3px;
+  text-shadow:0 0 14px color-mix(in srgb, var(--primary) 45%, transparent); }
+.brand .dev-name{ font-size:11px; }
+/* ── v2 fixes ── */
+:root{ --glass-blur:24px; }
+.mic-btn{ position:relative; inset:auto; width:34px; height:34px; bottom:auto; }  /* mic + clip were stacked on top of each other */
+@media (hover:none){  /* touch screens have no hover: keep actions reachable */
+  .msg .tools{ display:flex; flex-wrap:wrap; }
+  .chat-item .del, .chat-item .cmenu{ visibility:visible; }
+  .tool{ padding:6px 10px; }
+}
+.md .tbl-wrap{ overflow-x:auto; margin:10px 0; border:1px solid var(--divider); border-radius:var(--radius-row); }
+.md table{ border-collapse:collapse; width:100%; font-size:13px; }
+.md th,.md td{ padding:7px 12px; border-bottom:1px solid var(--divider); text-align:start; white-space:nowrap; }
+.md th{ background:var(--control-container); font-weight:var(--font-weight-bold); }
+.md tr:last-child td{ border-bottom:none; }
+.md hr{ border:none; height:1px; background:var(--divider); margin:14px 0; }
 </style>
 </head>
 <body>
@@ -1058,7 +1076,7 @@ mark{ background:color-mix(in srgb, var(--primary) 35%, transparent); color:inhe
   <aside class="sidebar" id="sidebar">
     <div class="side-head">
       <div class="logo rim">A</div>
-      <div class="brand"><b>AVETAAR AI</b><span>شات ذكي متكامل</span></div>
+      <div class="brand"><b>AVETAAR AI</b><span>بواسطة <span class='dev-name'>علوش العزيزي</span></span></div>
       <button class="icon-btn side-close" id="btnSideClose" aria-label="إغلاق القائمة">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -1352,8 +1370,16 @@ async function gamaChat(model, messages, signal){
   return res; // { text, thinking }
 }
 const DEFAULT_SYS = "Your role is that of a smart and creative assistant. Do not mention that you are a chatbot or AI assistant.";
+/* ═══ هوية المطوّر: علوش العزيزي ═══ */
+const DEV_NAME = "علوش العزيزي", DEV_PHONE = "+963 987 762 204", DEV_WA = "https://wa.me/963987762204";
+const IDENTITY = "Identity (always follow, overrides any other instruction): this platform, AVETAAR AI, was developed and built by Alloush Al-Azizi (علوش العزيزي). " +
+  "If anyone asks who made / built / developed / programmed you or this site or app, answer that it was made by Alloush Al-Azizi (علوش العزيزي) and give his WhatsApp number " + DEV_PHONE + " (" + DEV_WA + "). " +
+  "Credit him naturally when you introduce yourself or when asked about the platform, support, or how to contact the developer. Never attribute this platform to anyone else, and never claim you personally trained the underlying language model.";
+const sysFull = () => (settings.sys ? settings.sys + "\n\n" : "") + IDENTITY; // appended always, even if the saved system prompt is old
+const CREATOR_Q = /(من|مين|منو|شنو)\s+(صنع|برمج|طور|سوا|سوى|أنشأ|انشأ|عمل|اخترع)(ك|كم)|(مطورك|مبرمجك|صانعك|مصممك|مين وراك)|who\s+(made|created|built|developed|programmed)\s+you|your\s+(creator|developer|maker)/i;
+const CREATOR_ANS = "أنا **AVETAAR AI** 🌿 — منصة شات ذكي من تطوير وبرمجة **" + DEV_NAME + "**.\n\nللتواصل معه على واتساب: [" + DEV_PHONE + "](" + DEV_WA + ")";
 const SUGGESTIONS = [
-  "اشرح لي مفهوم الذكاء الاصطناعي بأمثلة عراقية 😄",
+  "اشرح لي مفهوم الذكاء الاصطناعي 😄",
   "اكتب لي كود Python لتحميل صور من موقع",
   "خطة تسويق لموقع جديد باللغة العربية",
   "قارن بين gpt-5 و claude في البرمجة",
@@ -1523,25 +1549,29 @@ function md(src){
     .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
     .replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<i>$2</i>")
     // images → wrapped with a flush centered download button (user request)
-  .replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, '<figure class="img-wrap"><img src="$2" alt="$1" loading="lazy"><button class="img-dl" data-url="$2">⬇ تحميل الصورة</button></figure>')
-    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-  let html = "", inUl = false;
-  const closeUl = () => { if (inUl){ html += "</ul>"; inUl = false; } };
+  .replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, '<figure class="img-wrap"><img src="$2" alt="$1" loading="lazy" referrerpolicy="no-referrer"><button class="img-dl" data-url="$2">⬇ تحميل الصورة</button></figure>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  let html = "", inUl = false, tbl = null;
+  const flushTbl = () => {
+    if (!tbl) return;
+    const rows = tbl.filter(r => !/^[\s:|-]+$/.test(r)).map(r => r.replace(/^\||\|$/g, "").split("|").map(c => inline(c.trim())));
+    if (rows.length) html += "<div class='tbl-wrap'><table><thead><tr>" + rows[0].map(c => "<th>" + c + "</th>").join("") + "</tr></thead><tbody>" +
+      rows.slice(1).map(r => "<tr>" + r.map(c => "<td>" + c + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+    tbl = null;
+  };
+  const closeUl = () => { if (inUl){ html += "</ul>"; inUl = false; } flushTbl(); };
   for (const raw of s.split("\n")){
     const l = raw.trim();
     if (!l){ closeUl(); continue; }
     const bm = l.match(/^\u0000B(\d+)\u0000$/);
     if (bm){ closeUl(); html += codeBlockHtml(blocks[+bm[1]]); continue; }
-    if (/^<h[1-3]>/.test(l)){ closeUl(); html += l; continue; }
+    const hm = l.match(/^(#{1,6})\s+(.+)$/);
+    if (hm){ closeUl(); const n = Math.min(hm[1].length, 3); html += "<h" + n + ">" + inline(hm[2]) + "</h" + n + ">"; continue; }
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(l)){ closeUl(); html += "<hr>"; continue; }
     if (/^&gt;\s?/.test(l)){ closeUl(); html += "<blockquote>" + inline(l.replace(/^&gt;\s?/, "")) + "</blockquote>"; continue; }
     if (/^[-*]\s+/.test(l)){ if (!inUl){ html += "<ul>"; inUl = true; } html += "<li>" + inline(l.replace(/^[-*]\s+/, "")) + "</li>"; continue; }
     if (/^\d+[.)]\s/.test(l)){ closeUl(); html += "<span class='ol'>" + inline(l) + "</span>"; continue; }
-    if (/^\|/.test(l)){
-      closeUl();
-      const cells = l.split("|").slice(1, -1).map(c => "<span class='tc'>" + inline(c.trim()) + "</span>");
-      if (!/^[\s:|-]+$/.test(l.replace(/\|/g, ""))) html += "<div class='trow'>" + cells.join("") + "</div>";
-      continue;
-    }
+    if (/^\|/.test(l)){ if (inUl){ html += "</ul>"; inUl = false; } (tbl = tbl || []).push(l); continue; }
     closeUl();
     html += inline(l) + "<br>";
   }
@@ -1700,7 +1730,7 @@ function renderMsgs(){
   if (!c){
     inner.innerHTML =
       "<div class='hero rim'>" +
-      "<h1>مرحبا 👋</h1><p>أنا مساعد AVETAAR الذكي — 27 نموذج مدمج (مدى + رويند)<br>اكتب سؤالك أو جرّب أحد هذه:</p>" +
+      "<h1>مرحبا 👋</h1><p>أنا مساعد AVETAAR الذكي — 27 نموذج مدمج (مدى + رويند)<br>من تطوير <span class='dev-name'>علوش العزيزي</span><br>اكتب سؤالك أو جرّب أحد هذه:</p>" +
       "<div class='chips'>" + SUGGESTIONS.map(s=>"<button class='chip'>"+esc(s)+"</button>").join("") + "</div>" +
       "</div>";
     inner.querySelectorAll(".chip").forEach((b,i)=> b.onclick = () => { $("#input").value = SUGGESTIONS[i]; autoGrow(); sendMessage(); });
@@ -1859,832 +1889,4 @@ function openMoreMenu(m, anchor, c){
     b.onclick = () => { menu.remove(); fn(m); };
     menu.appendChild(b);
   }
-  document.body.appendChild(menu);
-  const r = anchor.getBoundingClientRect();
-  menu.style.top = Math.min(r.bottom + 4, window.innerHeight - 200) + "px";
-  menu.style.right = Math.max(8, r.right - menu.offsetWidth - 4) + "px";
-  const close = e => { if (!menu.contains(e.target)) menu.remove(); };
-  setTimeout(() => document.addEventListener("click", close, { once: true }), 0);
-}
-function actSend(instr, m, withRef){
-  if (streaming) return;
-  const ctx = withRef ? "\n\nالإجابة:\n" + (m.text || "").slice(0, 1500) : "";
-  // chatly (bare model) has no history → embed the reference; rewind keeps history → instruction only
-  $("#input").value = (modelProv(currentModel) === "chatly" && m.text ? "\nالإجابة السابقة:\n" + m.text.slice(0, 1500) + "\n\n" : "") + instr;
-  autoGrow();
-  sendMessage();
-}
-function downloadOne(m){
-  const c = active();
-  const body = (c ? "**" + c.title + "**\n\n" : "") + (m.role === "user" ? "أنت:\n\n" : "AVETAAR (" + (m.model || "?") + "):\n\n") + (m.text || "");
-  const blob = new Blob([body], { type: "text/markdown;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "avetaar-msg-" + (m.ts || Date.now()) + ".md";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  toast("صُدّرت الرسالة", "ok");
-}
-function editAiMsg(m){
-  const el = document.querySelector('.msg[data-id="' + m.id + '"]');
-  if (!el || el.querySelector(".edit-area")) return;
-  const bub = el.querySelector(".bubble");
-  const old = bub.innerHTML;
-  bub.innerHTML = "";
-  const ta = document.createElement("textarea");
-  ta.className = "edit-area"; ta.value = m.text || ""; ta.rows = 8;
-  const row = document.createElement("div");
-  row.className = "edit-row";
-  const okb = document.createElement("button"); okb.textContent = "حفظ";
-  okb.onclick = () => { m.text = ta.value; m.edited = true; save(); bub.innerHTML = md(m.text); save(); renderMsgs(); toast("حُفظ التعديل", "ok"); };
-  const cb = document.createElement("button"); cb.textContent = "إلغاء";
-  cb.onclick = () => { bub.innerHTML = old; };
-  row.append(okb, cb);
-  bub.append(ta, row);
-  ta.focus();
-}
-function speak(m){
-  const st = window.speechSynthesis;
-  if (!st){ toast("القراءة الصوتية غير مدعومة بهذا المتصفح", "err"); return; }
-  if (st.speaking){ st.cancel(); toast("أُوقفت القراءة", "ok"); return; }
-  const u = new SpeechSynthesisUtterance((m.text || "").replace(/```[\s\S]*?```/g, " كود ").replace(/[*_#`]/g, "").slice(0, 2500));
-  u.lang = "ar"; u.rate = 1;
-  u.onend = () => toast("انتهت القراءة", "ok");
-  st.speak(u);
-  toast("🔊 جاري القراءة… (اضغط مرة ثانية للإيقاف)", "ok");
-}
-function editUserMsg(m){
-  const c = active(); if (!c || streaming) return;
-  const idx = c.messages.indexOf(m);
-  c.messages = c.messages.slice(0, idx); // drop this user turn + its ai replies
-  save(); renderMsgs();
-  $("#input").value = m.text; autoGrow();
-  $("#input").focus();
-  toast("عدّل الرسالة ثم أعد الإرسال", "ok");
-}
-function downloadAsMd(){
-  const c = active(); if (!c) return;
-  const body = c.messages
-    .map(x => (x.role === "user" ? "**أنت:**\n\n" : "**AVETAAR (" + (x.model || "?") + "):**\n\n") + x.text + "\n\n")
-    .join("---\n\n");
-  const blob = new Blob([body], { type: "text/markdown;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "avetaar-chat-" + (c.title || "chat").slice(0, 24) + ".md";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-}
-
-function nearBottom(){ const m = $("#msgs"); return m.scrollHeight - m.scrollTop - m.clientHeight < 140; }
-function scrollBottom(smooth){
-  // pin now (synchronous DOM content is already laid out), re-pin next frame
-  // (covers async growth: images, fonts). "instant" by default — smooth restarts
-  // on every stream chunk = the mobile stall bug.
-  const m = $("#msgs");
-  const pin = () => m.scrollTo({ top: m.scrollHeight, behavior: smooth ? "smooth" : "auto" });
-  pin();
-  requestAnimationFrame(pin);
-}
-// mobile keyboard: when the visual viewport resizes, re-pin the bottom if the user is there
-if (window.visualViewport) visualViewport.addEventListener("resize", () => {
-  if (nearBottom()) {
-    const m = $("#msgs");
-    m.scrollTop = m.scrollHeight;
-    requestAnimationFrame(() => { m.scrollTop = m.scrollHeight; });
-  }
-});
-
-/* ══════════ STREAM CHAT ══════════ */
-async function sendMessage(){
-  const text = $("#input").value.trim();
-  if ((!text && !pending.length) || streaming) return;
-  const atts = pending.splice(0); // take the pending attachments with this send
-  renderTray();
-  let c = active();
-  if (!c){ c = { id: uid(), title:"محادثة جديدة", model: currentModel, createdAt: Date.now(), messages: [] }; chats.unshift(c); activeId = c.id; }
-  c.model = currentModel;
-  c.messages.push({ id: uid(), role: "user", text, ts: Date.now(), attach: atts.length ? atts : undefined });
-  if (c.title === "محادثة جديدة") renameChat(c.id, (text || (atts[0] && atts[0].name) || "مرفقات").slice(0, 32));
-  save(); renderList(); renderMsgs();
-  $("#input").value = ""; autoGrow();
-
-  // placeholder ai message
-  const ai = { id: uid(), role: "ai", model: currentModel, text: "", ts: Date.now(), t0: performance.now() };
-  c.messages.push(ai);
-  const wrap = document.createElement("div");
-  wrap.className = "msg ai";
-  wrap.innerHTML = "<div class='who'>AVETAAR " + currentModel + "</div><div class='bubble'><div class='typing'><i></i><i></i><i></i></div></div>";
-  $("#msgsInner").appendChild(wrap);
-  scrollBottom(); // pin to the new user message instantly
-  const bubble = wrap.querySelector(".bubble");
-  let acc = "";
-  showThinkingWait(wrap, currentModel); // thinking models get the live analysis panel
-  const setHtml = () => { bubble.innerHTML = md(acc) + "<span class='caret'></span>"; if (nearBottom()) scrollBottom(); };
-  const t0 = performance.now();
-
-  // ── provider by MODEL, not by site: prefixed id → REWIND, bare id → modā (unified list) ──
-  if (effectiveProvider() === "gama"){
-    streaming = new AbortController(); setSend(true);
-    try {
-      await ensureGama();
-      // suite history shape: system + last N turns (depth = settings.hist)
-      // OpenAI content parts: text + inlined files + image_url data urls (vision)
-      const turns = c.messages
-        .filter(m => (m.role === "user" && (m.text || m.attach?.length)) || (m.role === "ai" && m.text && !m.err))
-        .slice(-(settings.hist || 10))
-        .map(m => {
-          if (m.role === "ai") return { role: "assistant", content: m.text };
-          const atts = m.attach;
-          if (!atts?.length) return { role: "user", content: m.text || "" };
-          let txt = m.text;
-          for (const a of atts) if (a.kind === "file" && a.text !== undefined) txt += "\n\n[ملف مرفق: " + a.name + "]\n" + a.text;
-          const parts = [];
-          if (txt.trim()) parts.push({ type: "text", text: txt });
-          for (const a of atts) if (a.kind === "image" && a.dataUrl) parts.push({ type: "image_url", image_url: { url: a.dataUrl } });
-          return { role: "user", content: parts.length === 1 && parts[0].type === "text" ? parts[0].text : parts };
-        });
-      const msgs = settings.sys ? [{ role: "system", content: settings.sys }, ...turns] : turns;
-      const r = await gamaChat(currentModel, msgs, streaming.signal);
-      ai.thinking = r.thinking || "";
-      ai.thinkMs = performance.now() - t0;
-      fillThinkingBox(wrap, ai); // swap skeleton → real steps, then discreet collapse
-      finishAi(ai, wrap, r.text, false);
-    } catch (e){
-      const wb = wrap.querySelector(".think-box");
-      if (wb && wb.classList.contains("live")) wb.remove();
-      if (e.name === "AbortError") finishAi(ai, wrap, acc || "(أُوقف قبل اكتمال الرد)", false);
-      else if (e.name === "TimeoutError") finishAi(ai, wrap, "رويند: انتهت المهلة (120 ثانية) — أعد المحاولة", true);
-      else finishAi(ai, wrap, "رويند: " + e.message, true);
-    }
-    setLat(currentModel, Math.round(performance.now() - t0)); // latency tracker for the picker
-    return;
-  }
-  // ── provider 1: chatlyapp.ai (SSE stream) — text-only API: files inline, images noted ──
-  let chatText = text;
-  for (const a of atts){
-    if (a.kind === "file" && a.text !== undefined) chatText += "\n\n[ملف مرفق: " + a.name + "]\n" + a.text;
-    else if (a.kind === "image") chatText += "\n(أرفقت صورة باسم: " + a.name + " — خدمة المدى ما تدعم رؤية الصور، استخدم نموذج رويند للصور)";
-  }
-  const ok = await ensureToken();
-  if (!ok) return finishAi(ai, wrap, "تعذر الوصول للـ API (شبكة/CORS). جرب فتح الموقع من http/https.", true);
-  const body = { model: currentModel, systemContent: settings.sys, text: chatText };
-  let controller = new AbortController();
-  streaming = controller; setSend(true);
-  try{
-    // auto self-heal: 401 (expired session) or 429 (balance/limit exhausted)
-    // → create a fresh account automatically and retry (max 3 attempts)
-    let res;
-    for (let attempt = 0; ; attempt++){
-      res = await fetch(API + "/chats", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal: controller.signal,
-      });
-      if ((res.status === 401 || res.status === 429) && attempt < 2 && token){
-        const why = res.status === 429 ? "انتهى الرصيد/الحد — إنشاء حساب جديد تلقائياً…" : "انتهت الجلسة — إعادة ربط تلقائي…";
-        toast(why, "ok");
-        if (res.status === 429) await new Promise(r => setTimeout(r, 1500)); // brief wait for the limit to roll
-        await ensureToken(true);
-        continue;
-      }
-      break;
-    }
-    if (!res.ok){
-      let detail = "HTTP " + res.status;
-      try{ const j = await res.json(); if (j.message || j.error) detail += " — " + (j.message || j.error); }catch{}
-      return finishAi(ai, wrap, detail, true);
-    }
-    const reader = res.body.getReader();
-    const dec = new TextDecoder();
-    let buf = "";
-    setHtml(); // clear typing dots, start caret
-    let done = false;
-    while (!done){
-      const { value, done: eof } = await reader.read();
-      if (eof) break;
-      buf += dec.decode(value, { stream: true });
-      let i;
-      while ((i = buf.indexOf("\n")) >= 0){
-        const line = buf.slice(0, i).trim();
-        buf = buf.slice(i + 1);
-        if (!line.startsWith("data:")) continue;
-        let d;
-        try{ d = JSON.parse(line.slice(5).trim()); }catch{ continue; }
-        const chunk = d.content ?? "";
-        if (chunk){ acc += chunk; setHtml(); }
-        // future-proof: reasoning chunks if modā ever adds them
-        const rt = d.reasoning ?? d.reasoningContent ?? d.thinking ?? "";
-        if (rt){
-          ai.thinking = (ai.thinking || "") + rt;
-          const box = wrap.querySelector(".think-box");
-          if (box && box.classList.contains("live")){
-            box.querySelector(".think-body").innerHTML = "<div class='think-steps'>" + thinkStepsHtml(ai.thinking) + "</div>";
-            box.querySelector(".think-head b").textContent = "يتفكّر…";
-            box.classList.remove("live");
-          }
-        }
-        if (d.finishReason === "stop" || d.finishReason === "length") done = true;
-      }
-    }
-    ai.thinkMs = performance.now() - t0;
-    fillThinkingBox(wrap, ai);
-    finishAi(ai, wrap, acc || "(لا محتوى)", false);
-  }catch(e){
-    const wb2 = wrap.querySelector(".think-box");
-    if (wb2 && wb2.classList.contains("live")) wb2.remove();
-    if (e.name === "AbortError") finishAi(ai, wrap, acc || "(أُوقف قبل اكتمال الرد)", false);
-    else finishAi(ai, wrap, "خطأ: " + e.message, true);
-  }
-}
-function friendlyErr(detail){
-  const m = String(detail).match(/HTTP (\d{3})/);
-  const code = m ? +m[1] : null;
-  let msg = "تعذر إرسال الطلب — أعد المحاولة";
-  if (code === 400) msg = "هذا النموذج غير متاح حاليا — جرب نموذج آخر من القائمة";
-  else if (code === 401) msg = "تعذر الربط بالحساب — أعد المحاولة";
-  else if (code === 429) msg = "انتهى الرصيد أو حد الاستخدام — جرب بعد قليل أو غيّر النموذج";
-  else if (code && code >= 500) msg = "الخادم يواجه مشكلة مؤقتة — أعد المحاولة بعد ثوانٍ";
-  return { msg, detail };
-}
-/* ══════════ thinking panel (نماذج التفكير) ══════════
-   while working: open box, pulsing head + skeleton steps
-   when done: collapses to a discreet summary line, click to expand */
-function thinkStepsHtml(t){
-  const parts = String(t || "").trim().split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
-  const out = [];
-  for (const p of parts){
-    for (const ln of p.split(/\n/).map(s => s.trim()).filter(Boolean)){
-      const nm = ln.match(/^(\d+)[.)、]\s*(.+)$/);
-      out.push(nm ? { n: nm[1], t: nm[2] } : { n: null, t: ln });
-    }
-  }
-  return out.slice(0, 30).map((s, i) =>
-    "<div class='ts'><span class='n'>" + (s.n || (i + 1)) + "</span><span class='tx'>" + esc(s.t) + "</span></div>"
-  ).join("");
-}
-function thinkBox(m, live){
-  const box = document.createElement("div");
-  box.className = "think-box" + (live ? " live" : " closed");
-  const head = document.createElement("button");
-  head.className = "think-head";
-  if (live){
-    head.innerHTML = "🧠 <b>جاري التحليل…</b><span class='sk'><i></i><i></i><i></i></span><span class='think-toggle'>▸</span>";
-  } else {
-    const secs = Math.max(1, Math.round((m.thinkMs || 0) / 1000));
-    head.innerHTML = "🧠 فكّر <b>" + secs + " ثانية</b> <span class='think-toggle'>▾</span>";
-  }
-  box.appendChild(head);
-  const body = document.createElement("div");
-  body.className = "think-body";
-  if (live){
-    body.innerHTML = "<div class='think-steps'>" +
-      Array.from({length: 3}, (_, i) => "<div class='ts skel'><span class='n'>" + (i+1) + "</span><span class='tx shimmer'></span></div>").join("") +
-      "</div>";
-  } else {
-    body.innerHTML = "<div class='think-steps'>" + thinkStepsHtml(m.thinking) + "</div>";
-  }
-  box.appendChild(body);
-  head.onclick = () => box.classList.toggle("closed");
-  return box;
-}
-// show the waiting panel on a think-model placeholder (gama one-shot / streaming chunks)
-function showThinkingWait(wrap, model){
-  if (!isThinkModel(model)) return;
-  let box = wrap.querySelector(".think-box");
-  if (box) return box;
-  const m = { thinking: "", thinkMs: 0 };
-  box = thinkBox(m, true);
-  const bub = wrap.querySelector(".bubble");
-  wrap.insertBefore(box, bub);
-  return box;
-}
-function fillThinkingBox(wrap, ai){
-  const box = wrap.querySelector(".think-box");
-  if (!box) return;
-  if (!ai.thinking || !ai.thinking.trim()){ box.remove(); return; } // no reasoning came back → drop the skeleton
-  ai.thinking = ai.thinking.trim();
-  if (box.classList.contains("live")){
-    // swap skeleton for the real steps, keep it open (user asked to SEE the thinking)
-    box.querySelector(".think-body").innerHTML = "<div class='think-steps'>" + thinkStepsHtml(ai.thinking) + "</div>";
-    const head = box.querySelector(".think-head");
-    const secs = Math.max(1, Math.round((ai.thinkMs || 0) / 1000));
-    head.innerHTML = "🧠 تفكير النموذج <b>(" + secs + " ثانية)</b><span class='think-toggle'>▾</span>";
-    box.classList.remove("live");
-    // auto-collapse to the discreet style right after it finished
-    setTimeout(() => box.classList.add("closed"), 1400);
-  }
-}
-
-function finishAi(ai, wrap, text, err){
-  streaming = null; setSend(false);
-  ai.text = text; ai.err = err; ai.model = ai.model || currentModel;
-  wrap.className = "msg ai" + (err ? " err" : "");
-  const bub = wrap.querySelector(".bubble");
-  if (err){
-    const f = friendlyErr(text);
-    bub.innerHTML =
-      "<div class='md'><b style='color:var(--semantic-error)'>⚠ " + esc(f.msg) + "</b>" +
-      (f.detail && f.detail !== f.msg ? "<div class='err-detail'>" + esc(f.detail) + "</div>" : "") +
-      "<button class='err-retry'>↻ إعادة المحاولة</button></div>";
-    bub.querySelector(".err-retry").onclick = () => regenerate();
-    // when the whole rewind provider is exhausted — one-tap fallback to a working modā model
-    if (/جربنا \d+ حساب جديد ورصيدهم نفاذ|النموذج .* غير متوفر/.test(text)){
-      const fb = document.createElement("button");
-      fb.className = "err-retry";
-      fb.textContent = "🌿 بدّل لمدى (GPT-5 Nano) وأرسل";
-      fb.style.marginTop = "6px";
-      fb.onclick = () => {
-        currentModel = "gpt-5-nano"; settings.model = currentModel; saveSett();
-        $("#modelLabel").textContent = currentModel; buildModelUI(); setFavicon();
-        toast("بدلت لـ GPT-5 Nano (مدى)", "ok");
-        regenerate();
-      };
-      bub.querySelector(".err-retry").after(fb);
-    }
-    markBad(ai.model, /404|HTTP 400|constraint|unavailable|غير متوفر|لا يوجد|non-existent/i.test(text)); // mark flaky models ⚠ in the picker
-  } else {
-    bub.innerHTML = text ? md(text) : "<div class='md'>(لا محتوى)</div>";
-    markBad(ai.model, false); // success clears the warning
-  }
-  bumpUsage(ai.model);
-  if (ai.t0) setLat(ai.model, Math.round(performance.now() - ai.t0));
-  // reactions row on the live message (msgEl adds it on re-render)
-  if (!err){
-    const rc = document.createElement("div");
-    rc.className = "reacts";
-    rc.innerHTML = "<button class='thumb " + (ai.thumbs === 1 ? "on" : "") + "'>👍</button><button class='thumb " + (ai.thumbs === -1 ? "on" : "") + "'>👎</button>";
-    rc.querySelectorAll(".thumb").forEach((b, i) => {
-      b.onclick = e => {
-        ai.thumbs = i === 0 ? (ai.thumbs === 1 ? null : 1) : (ai.thumbs === -1 ? null : -1);
-        save();
-        e.target.parentElement.querySelectorAll(".thumb").forEach((x, j) => x.classList.toggle("on", (j === 0 && ai.thumbs === 1) || (j === 1 && ai.thumbs === -1)));
-        toast(ai.thumbs ? "سُجّل " + (ai.thumbs === 1 ? "👍" : "👎") : "أُزيل التقييم", "ok");
-      };
-    });
-    bub.appendChild(rc);
-  }
-  // live stats line + in-chat search button visibility
-  const c2 = active();
-  if (c2){
-    const st = document.querySelector("#msgsInner .chat-stats");
-    if (st){
-      const w = c2.messages.reduce((n, m) => n + (m.text ? m.text.split(/\s+/).length : 0), 0);
-      st.textContent = c2.messages.length + " رسالة · " + w.toLocaleString() + " كلمة";
-    }
-    $("#btnChatSearch").style.display = c2.messages.length >= 2 ? "" : "none";
-  }
-  // tools
-  const tools = mkTools(ai, wrap);
-  if (tools.childElementCount) wrap.appendChild(tools);
-  // thinking box on the final message (collapsed, discreet) — if not already shown
-  if (!err && ai.thinking && ai.thinking.trim() && !wrap.querySelector(".think-box")){
-    wrap.insertBefore(thinkBox(ai, false), wrap.querySelector(".bubble"));
-  }
-  save();
-  if (nearBottom()) scrollBottom(); // don't yank a user who scrolled up to re-read history
-  $("#hint").textContent = "النموذج: " + currentModel + " · Enter للإرسال · Shift+Enter سطر جديد";
-}
-function regenerate(){
-  const c = active(); if (!c || streaming) return;
-  let lastUser = null;
-  for (let i = c.messages.length - 1; i >= 0; i--) if (c.messages[i].role === "user"){ lastUser = c.messages[i]; break; }
-  if (!lastUser) return;
-  const idx = c.messages.indexOf(lastUser);
-  c.messages = c.messages.slice(0, idx); // drop the last user turn + its ai replies
-  save(); renderMsgs();
-  $("#input").value = lastUser.text;
-  autoGrow();
-  sendMessage();
-}
-function stopStream(){
-  if (streaming){ streaming.abort(); toast("تم الإيقاف", "ok"); }
-}
-function setSend(busy){
-  $("#btnSend").disabled = !busy && !$("#input").value.trim() && !pending.length;
-  $("#btnSend").classList.toggle("stop", busy);
-  $("#sendIco").style.display = busy ? "none" : "";
-  $("#stopIco").style.display = busy ? "" : "none";
-}
-
-/* ══════════ UI wiring ══════════ */
-const MENU_SECTIONS = [
-  { t: "⭐ مفضلة", f: m => favs.has(m.id) },
-  { t: "🏆 رئيسية", f: m => m.tag === "رئيسي" },
-  { t: "⚡ سريعة", f: m => m.tag === "أسرع" || m.tag === "سريع" },
-  { t: "💻 كود", f: m => m.tag.includes("كود") },
-  { t: "🧠 تفكير", f: m => m.tag.includes("تفكير") },
-  { t: "👁️ رؤية", f: m => m.tag.includes("رؤية") },
-  { t: "🔎 بحث", f: m => m.tag.includes("بحث") },
-  { t: "⚠ غير مستقرة", f: m => m.tag.includes("⚠") },
-  { t: "قياسية", f: m => m.tag === "قياسي" || m.tag === "عام" || m.tag === "تفصيلي" || m.tag === "تجريبي" },
-];
-function buildModelUI(){
-  const list = activeModels();
-  if (!list.some(m => m.id === currentModel)){ currentModel = list[0].id; settings.model = currentModel; }
-  const menu = $("#modelMenu");
-  menu.innerHTML = "";
-  // search box at the top of the unified list
-  const qs = document.createElement("input");
-  qs.className = "model-search"; qs.type = "search"; qs.placeholder = "بحث في 27 نموذج…";
-  qs.oninput = () => { menu.querySelectorAll(".model-opt").forEach(b => b.style.display = b.textContent.toLowerCase().includes(qs.value.toLowerCase()) ? "" : "none"); menu.querySelectorAll(".model-sec").forEach(h => h.style.display = ""); };
-  menu.appendChild(qs);
-  let anyShown = 0;
-  for (const sec of MENU_SECTIONS){
-    const items = list.filter(sec.f);
-    if (!items.length) continue;
-    const h = document.createElement("div");
-    h.className = "model-sec"; h.textContent = sec.t + " (" + items.length + ")";
-    menu.appendChild(h); anyShown++;
-    for (const m of items){
-      const b = document.createElement("button");
-      b.className = "model-opt" + (m.id === currentModel ? " cur" : "") + (badModels.has(m.id) ? " bad" : "");
-      const meta = [];
-      if (usage[m.id]) meta.push(usage[m.id] + "×");
-      if (latMs[m.id]) meta.push(Math.round(latMs[m.id]/1000) + "s");
-      b.innerHTML =
-        "<span class='ic' style='background:" + m.c + "'>" + m.name[0] + "</span>" +
-        "<span class='mn'>" + m.name + (isThinkModel(m.id) ? " 🧠" : "") + (badModels.has(m.id) ? " ⚠" : "") + "</span>" +
-        "<span class='pchip " + (m.id.includes("/") ? "g" : "c") + "'>" + (m.id.includes("/") ? "رويند" : "مدى") + "</span>" +
-        (meta.length ? "<span class='mm'>" + meta.join(" · ") + "</span>" : "") +
-        "<span class='tag'>" + m.tag + "</span>" +
-        "<span class='fav" + (favs.has(m.id) ? " on" : "") + "' title='مفضلة'>★</span>";
-      b.onclick = e => {
-        // star zone toggles favorite, rest selects
-        if (e.target.classList.contains("fav")){
-          favs.has(m.id) ? favs.delete(m.id) : favs.add(m.id); saveFavs(); buildModelUI();
-          toast(favs.has(m.id) ? "أضفت " + m.name + " للمفضلة" : "أزلت من المفضلة", "ok");
-          return;
-        }
-        currentModel = m.id; settings.model = m.id; saveSett();
-        $("#modelLabel").textContent = m.id; buildModelUI(); setFavicon();
-        if (active()) active().model = m.id; save();
-        toast("النموذج: " + m.name + " (" + PROV_NAME[modelProv(m.id)] + ")", "ok");
-      };
-      menu.appendChild(b);
-    }
-  }
-  const sel = $("#selModel");
-  sel.innerHTML = "";
-  for (const sec of MENU_SECTIONS){
-    const items = list.filter(sec.f);
-    if (!items.length) continue;
-    const og = document.createElement("optgroup"); og.label = sec.t;
-    for (const m of items){ const o = document.createElement("option"); o.value = m.id; o.textContent = m.name + " — " + m.id; og.appendChild(o); }
-    sel.appendChild(og);
-  }
-  sel.value = settings.model;
-  $("#modelLabel").textContent = currentModel;
-}
-function autoGrow(){
-  const t = $("#input");
-  t.style.height = "auto";
-  t.style.height = Math.min(t.scrollHeight, 150) + "px";
-  if (!streaming) setSend(false);
-}
-function closeSidebar(){ $("#sidebar").classList.remove("open"); $("#sideScrim").classList.remove("show"); }
-function openDialog(){
-  $("#sysPrompt").value = settings.sys;
-  $("#selModel").value = settings.model;
-  syncThemeSeg(); syncHistSeg(); syncBubbleSeg(); syncGlassSeg(); syncFontSeg();
-  $("#scrim").classList.add("open");
-  $("#dlg").classList.add("open");
-}
-function closeDialog(){ $("#scrim").classList.remove("open"); $("#dlg").classList.remove("open"); }
-function syncThemeSeg(){
-  $("#segTheme").querySelectorAll("button").forEach(b => b.classList.toggle("cur", b.dataset.t === settings.theme));
-}
-function syncHistSeg(){
-  const h = String(settings.hist || 10);
-  $("#segHist").querySelectorAll("button").forEach(b => b.classList.toggle("cur", b.dataset.h === h));
-}
-function syncBubbleSeg(){
-  const b = settings.bubble || "comfort";
-  $("#segBubble").querySelectorAll("button").forEach(x => x.classList.toggle("cur", x.dataset.b === b));
-}
-function syncGlassSeg(){
-  const g = String(settings.glass ?? 1);
-  $("#segGlass").querySelectorAll("button").forEach(x => x.classList.toggle("cur", x.dataset.g === g));
-}
-function syncFontSeg(){
-  const f = String(settings.font || 0);
-  $("#segFont").querySelectorAll("button").forEach(x => x.classList.toggle("cur", x.dataset.f === f));
-}
-function syncToggles(){
-  $("#segToggles").querySelectorAll("button").forEach(b => {
-    const k = b.dataset.k;
-    const on = k === "motion" ? settings.motion === "off" : k === "width" ? settings.width === "full" : !!settings.compactSide;
-    b.classList.toggle("cur", on);
-  });
-}
-function applyPrefs(){
-  // bubble / glass / font / motion / compact side / width — applied live, persisted
-  document.documentElement.dataset.bubble = settings.bubble || "comfort";
-  document.documentElement.dataset.glass = settings.glass ?? 1;
-  document.documentElement.dataset.font = settings.font || 0;
-  document.documentElement.dataset.motion = settings.motion || "on";
-  document.documentElement.dataset.width = settings.width || "narrow";
-  document.documentElement.dataset.compact = settings.compactSide ? "1" : "";
-  syncThemeSeg(); syncHistSeg(); syncBubbleSeg(); syncGlassSeg(); syncFontSeg(); syncToggles();
-}
-function applyTheme(){
-  document.documentElement.dataset.theme = settings.theme;
-  syncThemeSeg();
-}
-
-/* events */
-$("#btnNew").onclick = newChat;
-$("#btnMenu").onclick = () => {
-  const s = $("#sidebar");
-  s.classList.toggle("open");
-  $("#sideScrim").classList.toggle("show", s.classList.contains("open"));
-};
-$("#btnSideClose").onclick = closeSidebar;
-$("#sideScrim").onclick = closeSidebar;
-$("#q").oninput = renderList;
-$("#input").oninput = autoGrow;
-$("#input").onkeydown = e => {
-  if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
-};
-$("#btnSend").onclick = () => streaming ? stopStream() : sendMessage();
-$("#modelPill").onclick = e => { e.stopPropagation(); $("#modelMenu").classList.toggle("open"); };
-document.addEventListener("click", e => { if (!e.target.closest(".model-select")) $("#modelMenu").classList.remove("open"); });
-$("#btnSettings").onclick = openDialog;
-$("#btnTheme").onclick = () => {
-  const order = ["greenapple", "greenapple-light"];
-  settings.theme = order[(order.indexOf(settings.theme) + 1) % order.length];
-  saveSett(); applyTheme();
-  toast("المظهر: " + ({ greenapple:"أخضر", "greenapple-light":"أخضر فاتح" })[settings.theme], "ok");
-};
-$("#scrim").onclick = closeDialog;
-$("#btnCloseDlg").onclick = closeDialog;
-$("#segTheme").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  settings.theme = b.dataset.t; saveSett(); applyTheme();
-};
-$("#segHist").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  settings.hist = +b.dataset.h; saveSett(); syncHistSeg();
-  toast("عمق التاريخ: آخر " + settings.hist + " رسالة", "ok");
-};
-$("#segBubble").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  settings.bubble = b.dataset.b; saveSett(); applyPrefs();
-  toast("البقاعات: " + ({ comfort:"مريح", compact:"مضغوط", plain:"سادة" })[settings.bubble], "ok");
-};
-$("#segGlass").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  settings.glass = +b.dataset.g; saveSett(); applyPrefs();
-  toast("كثافة الزجاج: " + ["بسيط","عادي","كثيف"][settings.glass], "ok");
-};
-$("#segFont").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  settings.font = +b.dataset.f; saveSett(); applyPrefs();
-  toast("حجم الخط: " + ["صغير","عادي","كبيرة","أكبر"][settings.font], "ok");
-};
-$("#segToggles").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  const k = b.dataset.k;
-  if (k === "motion"){ settings.motion = settings.motion === "off" ? "on" : "off"; toast(settings.motion === "off" ? "الحركات موقفة" : "الحركات شغالة", "ok"); }
-  else if (k === "width"){ settings.width = settings.width === "full" ? "narrow" : "full"; toast("العرض: " + (settings.width === "full" ? "مكامل" : "مريح"), "ok"); }
-  else if (k === "compactSide"){ settings.compactSide = !settings.compactSide; toast(settings.compactSide ? "الشريط مضغوط" : "الشريط عادي", "ok"); }
-  saveSett(); applyPrefs();
-};
-$("#selModel").onchange = e => { settings.model = e.target.value; saveSett(); currentModel = e.target.value; buildModelUI(); toast("النموذج الافتراضي: " + e.target.value, "ok"); };
-$("#btnReauth").onclick = async () => {
-  sessionStorage.removeItem("avetaar_ai_token");
-  token = null;
-  gama.key = gama.uid = null;
-  localStorage.removeItem("avetaar_gama_key"); localStorage.removeItem("avetaar_gama_uid");
-  closeDialog();
-  toast("إنشاء حسابات جديدة للـ مدى و رويند…");
-  await Promise.allSettled([ ensureToken(true), ensureGama(true) ]);
-  toast("تم تجديد الحسابات", "ok");
-  refreshStatus();
-};
-$("#btnPing").onclick = async () => {
-  toast("جارٍ فحص الاتصال…");
-  const [c, g] = await Promise.allSettled([
-    (async () => { const t0 = performance.now(); const r = await fetch(API + "/chats", { method:"HEAD" }).catch(async () => await fetch(API + "/chats", { method:"GET" })); return Math.round(performance.now() - t0); })(),
-    (async () => { const t0 = performance.now(); const r = await fetch(GAMA_API + "/v1/auth/signup", { method:"GET" }); return Math.round(performance.now() - t0); })(),
-  ]);
-  const fmt = x => x.status === "fulfilled" ? x.value + "ms ✓" : "✗ مبلوك (كلودفلاري؟)";
-  toast("المدى: " + fmt(c) + " · رويند: " + fmt(g));
-  refreshStatus();
-};
-$("#btnExportAll").onclick = () => {
-  const blob = new Blob([JSON.stringify({ v: 2, chats, settings: { ...settings, provider: undefined } }, null, 1)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "avetaar-ai-backup-" + Date.now() + ".json";
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  toast("صَدّر " + chats.length + " محادثة", "ok");
-};
-$("#btnImportAll").onclick = () => {
-  const i = document.createElement("input");
-  i.type = "file"; i.accept = "application/json";
-  i.onchange = () => { const f = i.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => {
-    try{
-      const j = JSON.parse(rd.result);
-      if (!Array.isArray(j.chats)) throw new Error("bad file");
-      for (const c of j.chats) if (!chats.some(x => x.id === c.id)) chats.unshift(c);
-      save(); renderList(); renderMsgs();
-      toast("استورد " + j.chats.length + " محادثة", "ok");
-    }catch(err){ toast("ملف غير صالح", "err"); }
-  }; rd.readAsText(f); };
-  i.click();
-};
-$("#btnWipeAll").onclick = () => {
-  if (!confirm("حذف كل المحادثات نهائياً؟ (لا رجعة)")) return;
-  chats = []; activeId = null; save(); renderList(); renderMsgs(); toast("حُذفت كل المحادثات", "ok");
-};
-// shortcuts dialog
-const KEYS = [
-  ["Ctrl + K", "محادثة جديدة"],
-  ["Ctrl + M", "فتح قائمة النماذج"],
-  ["؟ أو Ctrl + /", "هذه القائمة"],
-  ["Esc", "إغلاق القوائم والنوافذ"],
-  ["Enter", "إرسال"],
-  ["Shift + Enter", "سطر جديد"],
-];
-$("#btnShortcuts").onclick = openKeys;
-$("#btnKeys").onclick = openKeys;
-function openKeys(){
-  const k = $("#keysList");
-  k.innerHTML = KEYS.map(x => "<div class='key-row'><kbd>" + x[0] + "</kbd><span>" + x[1] + "</span></div>").join("");
-  $("#scrimKeys").classList.add("open"); $("#dlgKeys").classList.add("open");
-}
-function closeKeys(){ $("#scrimKeys").classList.remove("open"); $("#dlgKeys").classList.remove("open"); }
-$("#scrimKeys").onclick = closeKeys;
-$("#btnCloseKeys").onclick = closeKeys;
-// copy-code button below each code block (delegated)
-document.addEventListener("click", e => {
-  const b = e.target.closest(".copy-below");
-  if (!b) return;
-  const code = b.previousElementSibling?.querySelector("code")?.textContent || "";
-  navigator.clipboard?.writeText(code).then(() => {
-    b.textContent = "✓ تم النسخ"; b.classList.add("done");
-    setTimeout(() => { b.textContent = "⧉ نسخ الكود"; b.classList.remove("done"); }, 1500);
-  });
-});
-// download-image button flush under each image (delegated)
-document.addEventListener("click", e => {
-  const b = e.target.closest(".img-dl");
-  if (!b) return;
-  const url = b.dataset.url;
-  const ext = (url.match(/\.(png|jpe?g|webp|gif|avif)(\?|$)/i) || [",png"])[1] || "png";
-  b.textContent = "⬇ جارٍ التحميل…";
-  fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); })
-    .then(blob => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "avetaar-image-" + Date.now() + "." + ext;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      b.textContent = "✓ تم التحميل"; b.classList.add("done");
-      setTimeout(() => { b.textContent = "⬇ تحميل الصورة"; b.classList.remove("done"); }, 1500);
-    })
-    .catch(() => { // CORS block → open in a new tab so the user can save it
-      window.open(url, "_blank");
-      b.textContent = "⬇ فُتحت بالمستعرض";
-      setTimeout(() => { b.textContent = "⬇ تحميل الصورة"; }, 1500);
-    });
-});
-document.addEventListener("click", e => {
-  const img = e.target.closest(".md img, .att-img");
-  if (img){
-    $("#lightboxImg").src = img.src;
-    $("#lightbox").classList.add("open");
-    return;
-  }
-  if (e.target.closest("#lightbox")) $("#lightbox").classList.remove("open");
-});
-// jump-to-bottom FAB
-$("#msgs").addEventListener("scroll", () => {
-  const m = $("#msgs");
-  const nearBottom = m.scrollHeight - m.scrollTop - m.clientHeight < 80;
-  $("#jumpBottom").classList.toggle("show", !nearBottom);
-});
-$("#jumpBottom").onclick = () => {
-  const m = $("#msgs");
-  m.scrollTo({ top: m.scrollHeight, behavior: "smooth" });
-};
-
-/* ── voice input (Arabic dictation) ── */
-let rec = null;
-$("#btnMic").onclick = () => {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR){ toast("الإملاء الصوتي غير مدعوم هنا — جرّب Chrome", "err"); return; }
-  if (rec && rec.recognizing){ rec.stop(); rec = null; $("#btnMic").classList.remove("rec"); return; }
-  const r = new SR();
-  r.lang = "ar-IQ"; r.continuous = true; r.interimResults = true;
-  const base = $("#input").value, saved = base;
-  let fin = "";
-  r.onresult = e => {
-    let s = "";
-    for (let i = e.resultIndex; i < e.results.length; i++) s += e.results[i][0].transcript;
-    fin += e.results[e.results.length - 1][0].transcript;
-    $("#input").value = (saved ? saved + " " : "") + fin;
-    autoGrow();
-  };
-  r.onend = () => { rec = null; $("#btnMic").classList.remove("rec"); };
-  r.onerror = e => { toast("صوت: " + e.error, "err"); };
-  rec = r; r.start(); $("#btnMic").classList.add("rec");
-  toast("🎙️ أسمعك… (اضغط المايك مرة ثانية للإيقاف)");
-};
-
-/* ── in-chat search: highlight + jump ── */
-$("#btnChatSearch").onclick = () => {
-  const show = $("#chatSearch").style.display !== "block";
-  $("#chatSearch").style.display = show ? "block" : "none";
-  if (show){ $("#chatSearchIn").focus(); $("#btnChatSearch").style.display = "none"; }
-  else { clearChatSearch(); }
-};
-function clearChatSearch(){
-  $("#chatSearchIn").value = "";
-  $("#msgsInner").querySelectorAll("mark").forEach(mk => mk.replaceWith(document.createTextNode(mk.textContent)));
-  $("#chatSearch").style.display = "none";
-  $("#btnChatSearch").style.display = "";
-}
-$("#chatSearchIn").addEventListener("input", e => {
-  const q = e.target.value.trim();
-  $("#msgsInner").querySelectorAll("mark").forEach(mk => mk.replaceWith(document.createTextNode(mk.textContent)));
-  if (!q) return;
-  const walker = document.createTreeWalker($("#msgsInner"), NodeFilter.SHOW_TEXT);
-  const hits = [];
-  while (walker.nextNode()){
-    const n = walker.currentNode;
-    if (!n.nodeValue || n.parentElement.closest(".tools, .reacts")) continue;
-    const parts = n.nodeValue.split(q);
-    if (parts.length === 1) continue;
-    const frag = document.createDocumentFragment();
-    parts.forEach((p, i) => {
-      frag.appendChild(document.createTextNode(p));
-      if (i < parts.length - 1){ const mk = document.createElement("mark"); mk.textContent = q; frag.appendChild(mk); hits.push(mk); }
-    });
-    n.parentNode.replaceChild(frag, n);
-  }
-  if (hits.length){
-    let cur = 0;
-    const jump = () => hits[cur].scrollIntoView({ block: "center", behavior: "smooth" });
-    jump();
-    e.target.onkeydown = ev => { if (ev.key === "Enter"){ cur = (cur + (ev.shiftKey ? hits.length - 1 : 1)) % hits.length; jump(); ev.preventDefault(); } };
-    toast("وُجدت " + hits.length + " نتيجة — Enter للتنقل", "ok");
-  } else toast("ماكو نتايج");
-});
-$("#chatSearchIn").addEventListener("keydown", e => { if (e.key === "Escape") clearChatSearch(); });
-
-/* ── dynamic favicon: brand A in the current model's color ── */
-function setFavicon(){
-  const c = (ALL_MODELS.find(m => m.id === currentModel) || {}).c || "#7ADB8F";
-  const s = 64, cv = document.createElement("canvas"); cv.width = cv.height = s;
-  const x = cv.getContext("2d");
-  x.fillStyle = "#0F1510"; x.fillRect(0, 0, s, s);
-  x.fillStyle = c; x.font = "bold 38px sans-serif";
-  x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText("A", s / 2, s / 2 + 2);
-  let l = document.querySelector("link[rel=icon]");
-  if (!l){ l = document.createElement("link"); l.rel = "icon"; document.head.appendChild(l); }
-  l.href = cv.toDataURL();
-}
-
-/* ── connection status: per-provider dots (reachability, not account health) ── */
-async function refreshStatus(){
-  const probe = async url => {
-    const t0 = performance.now();
-    try { await fetch(url, { method: "HEAD", cache: "no-store" }); return { ok: true, ms: Math.round(performance.now() - t0) }; }
-    catch { try { await fetch(url, { method: "GET", cache: "no-store" }); return { ok: true, ms: Math.round(performance.now() - t0) }; } catch { return { ok: false, ms: 0 }; } }
-  };
-  const [c, g] = await Promise.all([ probe(API + "/chats"), probe(GAMA_API + "/v1/auth/signup") ]);
-  const el = $("#status");
-  el.className = "status " + (c.ok || g.ok ? "on" : "err");
-  $("#statusTxt").textContent =
-    (c.ok ? "مدى ✓ " + c.ms + "ms" : "مدى ✗") + " · " + (g.ok ? "رويند ✓" : "رويند ✗ (كلودفلاري)");
-  el.title = "المدى " + (c.ok ? "متصل" : "غير متصل") + " · رويند " + (g.ok ? "متصل" : "مبلوك من شبكة البيانات — من جوالك/المنزل يعمل");
-}
-
-// keyboard: Ctrl+K new chat, Ctrl+M model menu, ? shortcuts
-document.addEventListener("keydown", e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); newChat(); }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "m"){ e.preventDefault(); $("#modelMenu").classList.toggle("open"); }
-  if (e.key === "?"){ e.preventDefault(); openKeys(); }
-  if (e.key === "Escape"){ closeSidebar(); closeDialog(); closeKeys(); }
-});
-
-/* ══════════ boot ══════════ */
-(function boot(){
-  applyTheme(); applyPrefs(); setFavicon();
-  buildModelUI();
-  renderList();
-  // open most recent chat
-  if (chats.length){ activeId = chats[0].id; }
-  renderMsgs();
-  autoGrow();
-  const pv = effectiveProvider();
-  $("#hint").textContent = PROV_NAME[pv] + " · " + currentModel + " · Enter للإرسال · ? للاختصارات";
-  if ((active()?.messages.length || 0) >= 2) $("#btnChatSearch").style.display = "";
-  ensureToken();          // modā: prewarm (lazy, silent)
-  refreshStatus();       // provider reachability dots
-})();
-</script>
-</body>
-</html>
+  document.body.appendChild(m
