@@ -1070,13 +1070,24 @@ mark{ background:color-mix(in srgb, var(--primary) 35%, transparent); color:inhe
 </style>
 </head>
 <body>
+<div id="diag" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#B3261E;color:#fff;font:12px/1.6 system-ui,sans-serif;padding:10px 12px;direction:ltr;white-space:pre-wrap;word-break:break-word"></div>
+<script>
+/* تشخيص: يطلع شريط أحمر بنص الخطأ لو السكربت الرئيسي انكسر أو ما اشتغل */
+(function(){
+  var d = document.getElementById('diag'), log = [];
+  function show(m){ log.push(m); d.style.display = 'block'; d.textContent = 'AVETAAR v3.2 - error:\n' + log.slice(-3).join('\n'); }
+  window.addEventListener('error', function(e){ show((e.message || 'error') + (e.lineno ? ' @' + e.lineno + ':' + e.colno : '')); });
+  window.addEventListener('unhandledrejection', function(e){ show('promise: ' + ((e.reason && e.reason.message) || e.reason)); });
+  setTimeout(function(){ if (!window.__booted) show('main script did not finish booting\n' + navigator.userAgent); }, 2500);
+})();
+</script>
 
 <div class="app">
   <!-- ═══ sidebar ═══ -->
   <aside class="sidebar" id="sidebar">
     <div class="side-head">
       <div class="logo rim">A</div>
-      <div class="brand"><b>AVETAAR AI</b><span>بواسطة <span class='dev-name'>علوش العزيزي</span></span></div>
+      <div class="brand"><b>AVETAAR AI</b><span>بواسطة <span class='dev-name'>علوش العزيزي</span> · v3.2</span></div>
       <button class="icon-btn side-close" id="btnSideClose" aria-label="إغلاق القائمة">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -1876,12 +1887,4 @@ const MORE_ACTS = [
   ["pin", "📌 تثبيت / فك التثبيت", m => { m.pinned = !m.pinned; save(); renderMsgs(); toast(m.pinned ? "ثُبّتت الرسالة بالأعلى" : "فُكك التثبيت", "ok"); }],
   ["improve", "✨ حسّن الإجابة", m => actSend("حسّن إجابتك الأخيرة: اجعلها أوضح وأقوى وأكثر تفصيلا، ونفس التنسيق.", m)],
   ["continue", "▶️ أكمل الإجابة", m => actSend("أكمل إجابتك الأخيرة من حيث توقفت بالضبط، بدون أي تكرار للمقدمات.", m)],
-  ["simplify", "🎯 بسّط الإجابة", m => actSend("اشرح إجابتك الأخيرة بلغة بسيطة مثل ما تشرّح لطفل عاشر، بمثال واحد قريب.", m)],
-  ["sum3", "☰ لخّصها بثلاث سطور", m => actSend("لخص إجابتك الأخيرة في ثلاث نقاط فقط، كل نقطة سطر واحد.", m)],
-  ["bullets", "📍 حوّلها نقاطا", m => actSend("حوّل إجابتك الأخيرة إلى نقاط قصيرة مرتبة مع أيقونة لكل نقطة.", m)],
-  ["tr", "🌐 ترجمها للإنجليزية", m => actSend("ترجم إجابتك الأخيرة إلى الإنجليزية مع الحفاظ على التنسيق كامل.", m)],
-  ["ask", "❓ اسأل عن الإجابة", m => { const q = prompt("سؤالك عن الإجابة الأخيرة:"); if (q) actSend("أجب على هذا السؤال عن إجابتك الأخيرة:\n\n" + q, m, true); }],
-  ["code", "⧉ انسخ كل الكود", m => { const codes = (m.text.match(/```[\w]*\n?[\s\S]*?```/g) || []).join("\n\n"); navigator.clipboard?.writeText(codes || m.text).then(() => toast("نُسخ كل الكود (" + (codes || m.text).length + " حرف)", "ok")); }],
-  ["md", "⬇ صدّر .md", m => downloadOne(m)],
-  ["edit", "✎ عدّل الإجابة", m => editAiMsg(m)],
-  [
+  ["simplify", "🎯 بسّط الإجابة", m => actSend(
